@@ -257,6 +257,78 @@ if st.button("Generate AI Country Insights"):
     except Exception as e:
         st.error(f"Unable to generate AI insights: {e}")
 
+# MACHINE LEARNING - NEXT YEAR RISK PREDICTION
+
+st.divider()
+st.header("🤖 Machine Learning Risk Prediction")
+
+st.write(
+    "Predict the next-year macroeconomic stress category "
+    "using the Optuna-tuned Random Forest classifier."
+)
+
+@st.cache_resource
+def load_risk_model():
+    return joblib.load("MacroRisk_RandomForest_Model.joblib")
+
+if st.button("Predict Next-Year Economic Risk"):
+
+    try:
+        risk_model = load_risk_model()
+
+        model_features = [
+            "GDP_Growth",
+            "Inflation",
+            "Unemployment",
+            "Government_Debt",
+            "Current_Account",
+            "FDI_Inflow",
+            "Exports_GDP",
+            "GDP_Per_Capita",
+            "Country"
+        ]
+
+        prediction_input = country_df[
+            country_df["Year"] == selected_year
+        ][model_features].copy()
+
+        prediction = risk_model.predict(prediction_input)[0]
+
+        st.subheader(
+            f"Predicted Risk for {selected_country} — {selected_year + 1}"
+        )
+
+        st.metric(
+            "Predicted Economic Stress Category",
+            str(prediction)
+        )
+
+        if hasattr(risk_model, "predict_proba"):
+            probabilities = risk_model.predict_proba(
+                prediction_input
+            )[0]
+
+            probability_data = pd.DataFrame({
+                "Risk Category": risk_model.classes_,
+                "Model Probability (%)": (probabilities * 100).round(2)
+            })
+
+            st.subheader("Prediction Probability")
+            st.dataframe(
+                probability_data,
+                use_container_width=True,
+                hide_index=True
+            )
+
+        st.caption(
+            "This is an experimental model prediction based on "
+            "the selected year's indicators. It is not an official "
+            "economic forecast or sovereign credit rating."
+        )
+
+    except Exception as e:
+        st.error(f"Model prediction failed: {e}")
+
 st.info(
     "Disclaimer: This application presents historical macroeconomic indicators "
     "and a simplified, project-defined economic stress classification. "
