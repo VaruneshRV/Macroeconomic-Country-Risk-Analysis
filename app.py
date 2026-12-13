@@ -163,6 +163,99 @@ st.caption(
     "These categories are not official sovereign ratings."
 )
 
+# GEMINI AI-POWERED COUNTRY INSIGHTS
+
+st.divider()
+st.header("🤖 AI-Powered Macroeconomic Insights")
+
+st.write(
+    f"Generate an AI-assisted interpretation of {selected_country}'s "
+    "historical economic performance."
+)
+
+if st.button("Generate AI Country Insights"):
+
+    try:
+        from google import genai
+
+        api_key = st.secrets["GEMINI_API_KEY"]
+        client = genai.Client(api_key=api_key)
+
+        analysis_columns = [
+            "GDP_Growth",
+            "Inflation",
+            "Unemployment",
+            "Government_Debt",
+            "FDI_Inflow",
+            "Exports_GDP",
+            "Current_Account",
+            "GDP_Per_Capita"
+        ]
+
+        available_columns = [
+            col for col in analysis_columns
+            if col in country_df.columns
+        ]
+
+        historical_summary = (
+            country_df[available_columns]
+            .describe()
+            .round(2)
+            .to_string()
+        )
+
+        selected_year_data = (
+            country_df[country_df["Year"] == selected_year]
+            [available_columns]
+            .to_string(index=False)
+        )
+
+        prompt = f"""
+        You are a macroeconomic data analyst.
+
+        Analyse the supplied historical data for {selected_country}.
+
+        Historical period: 2000–2024.
+        Selected year: {selected_year}.
+
+        Historical statistical summary:
+        {historical_summary}
+
+        Selected year indicators:
+        {selected_year_data}
+
+        Provide:
+        1. Key economic observations.
+        2. Potential macroeconomic stress signals.
+        3. Changes and patterns in economic indicators.
+        4. Three concise analytical recommendations.
+        5. Important data limitations.
+
+        Use only the supplied data.
+        Do not invent statistics or claim causation.
+        Distinguish observations from recommendations.
+        Do not treat missing values as zero.
+        Do not describe this analysis as an official credit rating.
+        """
+
+        with st.spinner("Gemini is analysing the economic data..."):
+
+            response = client.models.generate_content(
+                model="gemini-3.5-flash-lite",
+                contents=prompt
+            )
+
+        st.subheader(f"AI Analysis: {selected_country}")
+        st.markdown(response.text)
+
+        st.caption(
+            "AI-generated interpretation based on the supplied historical "
+            "data. Verify important conclusions independently."
+        )
+
+    except Exception as e:
+        st.error(f"Unable to generate AI insights: {e}")
+
 st.info(
     "Disclaimer: This application presents historical macroeconomic indicators "
     "and a simplified, project-defined economic stress classification. "
