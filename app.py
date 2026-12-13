@@ -10,7 +10,7 @@ st.set_page_config(
 
 @st.cache_data
 def load_data():
-    return pd.read_csv("01_Dataset/MacroRisk_App_Data.csv")
+    return pd.read_csv("MacroRisk_App_Data.csv")
 
 df = load_data()
 
