@@ -1,0 +1,3 @@
+Model,Accuracy,Macro_F1,Low_F1,Moderate_F1,High_F1
+Original Random Forest,0.6944,0.59,0.81,0.25,0.71
+Optuna Tuned Random Forest,0.7222,0.6451,0.82,0.38,0.73
